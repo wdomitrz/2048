@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="2048">
+  <!-- The icon: the 2x2 tile grid, with one tile marked as the merge target.
+
+       The drawing sits inside the maskable safe zone. Android crops an
+       installed app's icon with whatever mask the launcher uses (a circle, a
+       squircle, a rounded square) and only the middle 80% of the image is
+       guaranteed to survive it, so anything drawn up to the edges loses its
+       edges. The grid below spans 320 of 512 (62.5%, the proportion the
+       family uses), centred, which leaves room for the mask, for the
+       launcher's own padding, and for the icon to look deliberate rather than
+       clipped.
+
+       One colour, #444444, on a transparent ground: the whole family's
+       icon colour, which every app in the family shares and the template pins.
+       A static icon is drawn on surfaces it cannot know, and the 4.5:1 text
+       bar is out of reach for a grey on both a light and a dark launcher at
+       once; the bar for a graphical object is 3:1, and #444444 reaches
+       8.28:1 on the light surface and 1.95:1 on the dark one (below it on
+       dark, a deliberate trade the family makes for one colour everywhere).
+       Every install icon is rasterized from this file at build time; this is
+       the source of truth, never a PNG.
+
+       Four outlined rounded squares in the game's 2x2 arrangement say "the
+       tile game"; the one filled tile is the move that matters, the merge.
+       Filled rather than numbered because a numeral needs a font, and a
+       raster step that must not read the network has none. The filled tile's
+       arrow is a single path punched out with evenodd: it is the launcher's
+       own background showing through, which is also how minesweeper's
+       highlight is drawn, and it keeps the icon at one fill colour. The
+       arrow points along the slide direction (left to right, the reading
+       order) without pretending to be any real move.
+
+       Geometry: tiles are 140px squares with a 40px gutter (140x2 + 40 = 320),
+       radius 24, stroke 24: the same stroke weight minesweeper's spikes
+       carry, so the family's icons read as one set at launcher size. -->
+  <g fill="none" stroke="#444444" stroke-width="24">
+    <rect x="96"  y="96"  width="140" height="140" rx="24"/>
+    <rect x="276" y="96"  width="140" height="140" rx="24"/>
+    <rect x="96"  y="276" width="140" height="140" rx="24"/>
+  </g>
+  <path fill="#444444" fill-rule="evenodd"
+    d="M276 276
+       h140
+       a24 24 0 0 1 24 24
+       v92
+       a24 24 0 0 1 -24 24
+       h-140
+       a24 24 0 0 1 -24 -24
+       v-92
+       a24 24 0 0 1 24 -24
+       z
+       M318 368
+       l24 -24
+       l24 24
+       M342 344
+       v52"/>
+</svg>

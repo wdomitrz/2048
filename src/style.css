@@ -1,0 +1,247 @@
+/* One palette, borrowed from the server this app is served beside, so a PWA
+   opened from the same origin does not look like a different product. The
+   names are that project's tokens unchanged; dark is the default and light is
+   the override, the reverse of the `color-scheme` convention — deliberate, so
+   a reader who has chosen nothing gets the scheme this app was designed in. */
+:root {
+  color-scheme: dark;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --bg: #0e1116;
+  --surface: #171a23;
+  --surface2: #212636;
+  --fg: #e4e7ec;
+  --muted: #8d94a3;
+  --accent: #5fd38a;
+  --accent-fg: #0c1a12;
+  --link: #79b8ff;
+  --border: #2b303c;
+  --danger: #ef6a6a;
+  /* The tile scale runs cool-to-warm across the merge chain, ending at the
+     accent green for 1024 and a gold for 2048. Every pair below is checked
+     against its own tile colour at 4.5:1 (the values are in the tiles'
+     comments in ui.rs). */
+  --t2: #3a4560;   --t2-fg: #e4e7ec;
+  --t4: #43527e;   --t4-fg: #eef1fb;
+  --t8: #3f6ea8;   --t8-fg: #f2f5fc;
+  --t16: #3a8fc4;  --t16-fg: #f5f9fd;
+  --t32: #2e9e6b;  --t32-fg: #f0fdf6;
+  --t64: #1d8a58;  --t64-fg: #f0fdf6;
+  --t128: #b8962a; --t128-fg: #fffdf2;
+  --t256: #cf8a26; --t256-fg: #fffdf2;
+  --t512: #cf6a2e; --t512-fg: #fffaf2;
+  --t1024: #c04444; --t1024-fg: #fff5f5;
+  --t2048: #8e2db8; --t2048-fg: #fbf3ff;
+  --tbig: #5b3aa8;  --tbig-fg: #f6f2ff;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #f2f4f7;
+    --surface: #ffffff;
+    --surface2: #e9ebee;
+    --fg: #20242b;
+    --muted: #5b6270;
+    --accent: #0b8a4e;
+    --accent-fg: #ffffff;
+    --link: #0a5bd3;
+    --border: #d8dce2;
+    --danger: #c23434;
+    /* The dark-scale colours carry their own light text; on a light page the
+       low tiles lighten instead, keeping their dark text. From 32 up the
+       scale is saturated enough to keep both its colour and its light text
+       in either scheme. */
+    --t2: #dde3f0;  --t2-fg: #2b3348;
+    --t4: #ccd7f2;  --t4-fg: #26304e;
+    --t8: #b9d2ee;  --t8-fg: #1d3557;
+    --t16: #a8d8f0; --t16-fg: #143c55;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { height: 100%; }
+
+body {
+  margin: 0 auto;
+  min-height: 100%;
+  max-width: 30rem;
+  padding: 1rem .75rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+main { width: min(100%, 26rem); }
+
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .75rem;
+  flex-wrap: wrap;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.9rem;
+  letter-spacing: .06em;
+}
+
+/* The two facts, captioned rather than glyphed. */
+.facts { display: flex; gap: .4rem; }
+
+.fact {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .3rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: .45rem;
+  padding: .15rem .55rem;
+}
+
+.fact-label {
+  font-size: .62rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.fact strong {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+}
+
+/* The board is the app: it takes the width, and its height follows. */
+.board-wrap { width: 100%; margin-top: .6rem; }
+
+#board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: .6rem;
+  padding: .5rem;
+  touch-action: none;
+  outline: none;
+}
+
+#board:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* One cell face per slot; a tile is written into the slot's face. */
+.cell {
+  aspect-ratio: 1;
+  background: var(--surface2);
+  border-radius: .4rem;
+  position: relative;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: .4rem;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: 2rem;
+}
+
+/* Long values shrink to fit their slot. */
+.face[data-len="3"] { font-size: 1.6rem; }
+.face[data-len="4"] { font-size: 1.25rem; }
+.face[data-len="5"] { font-size: 1rem; }
+.face[data-len="6"] { font-size: .8rem; }
+
+/* The merge pop and the spawn appear, honoured only while the reader has not
+   asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .face.pop { animation: pop .17s ease-out; }
+  .face.spawn { animation: appear .17s ease-out .05s backwards; }
+}
+
+@keyframes pop {
+  0% { scale: .55; }
+  60% { scale: 1.12; }
+  100% { scale: 1; }
+}
+
+@keyframes appear {
+  from { scale: .4; opacity: 0; }
+}
+
+.t2    { background: var(--t2);    color: var(--t2-fg); }
+.t4    { background: var(--t4);    color: var(--t4-fg); }
+.t8    { background: var(--t8);    color: var(--t8-fg); }
+.t16   { background: var(--t16);   color: var(--t16-fg); }
+.t32   { background: var(--t32);   color: var(--t32-fg); }
+.t64   { background: var(--t64);   color: var(--t64-fg); }
+.t128  { background: var(--t128);  color: var(--t128-fg); }
+.t256  { background: var(--t256);  color: var(--t256-fg); }
+.t512  { background: var(--t512);  color: var(--t512-fg); }
+.t1024 { background: var(--t1024); color: var(--t1024-fg); }
+.t2048 { background: var(--t2048); color: var(--t2048-fg); }
+.tbig  { background: var(--tbig);  color: var(--tbig-fg); }
+
+.tools {
+  display: flex;
+  gap: .5rem;
+  margin-top: .6rem;
+}
+
+button {
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  padding: .45rem .9rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+button:hover:enabled { border-color: var(--accent); }
+
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+#status {
+  min-height: 1.4em;
+  margin: .5rem 0 0;
+  color: var(--muted);
+}
+
+#status.win { color: var(--accent); }
+#status.lost { color: var(--danger); }
+
+#error {
+  color: var(--danger);
+}
+
+.narrow-only { display: none; }
+
+@media (max-width: 24rem) {
+  .narrow-only { display: inline; }
+  .wide-only { display: none; }
+}
