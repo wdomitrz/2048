@@ -63,15 +63,26 @@
 
 html { height: 100%; }
 
+/* One screen, never a page. `min-height: 100%` asked for *at least* a screen,
+   which is a promise about the wrong direction: the chrome around the board is
+   fixed-size, so once it plus the board exceed the viewport the page scrolls —
+   and on a phone whose URL bar is up, `100vh`-style sizing has always measured
+   the larger viewport. `height: 100dvh` plus `overflow: hidden` is the family
+   contract (solitaire, minesweeper): the page is exactly the screen the reader
+   has, and the board below fits what is left. The dvh unit tracks the URL bar;
+   `interactive-widget=resizes-content` in the meta keeps the same true when the
+   keyboard is up. */
 body {
   margin: 0 auto;
-  min-height: 100%;
+  height: 100dvh;
+  overflow: hidden;
   max-width: 30rem;
-  padding: 1rem .75rem 1.5rem;
+  padding: max(.4rem, env(safe-area-inset-top)) .75rem max(.4rem, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: .35rem;
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font);
@@ -79,7 +90,30 @@ body {
   line-height: 1.4;
 }
 
-main { width: min(100%, 26rem); }
+main {
+  width: min(100%, 26rem);
+  /* The one shrinking part of the page: the board takes what the header, the
+     facts and the tools do not need, on both axes. */
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* A size container, so the board can bound itself by the space it was given:
+   `100cqh` is *this box's* height, which no viewport unit can say — 100vh is
+   the screen with the bar hidden, 100dvh the screen itself, and neither is
+   "whatever the header and tools left". The grid centres the board in the
+   space, so a portrait screen's spare height is split above and below it
+   rather than dumped at the bottom. */
+.board-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  container-type: size;
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
 
 header {
   display: flex;
@@ -124,8 +158,16 @@ h1 {
 /* The board is the app: it takes the width, and its height follows. */
 .board-wrap { width: 100%; margin-top: .6rem; }
 
+/* The board: a square cut from the wrap's smaller side — width when the phone
+   is portrait, height when it is landscape — then centred. `aspect-ratio` plus
+   a `min()` of the wrap's own two axes does the whole fit with no measuring and
+   no stale number to race: the browser re-resolves it on every relayout, so a
+   URL bar, a rotation or a keyboard landing re-cuts the square the same frame. */
 #board {
   display: grid;
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+  margin: 0 auto;
   grid-template-columns: repeat(4, 1fr);
   gap: .5rem;
   background: var(--surface);
@@ -134,6 +176,12 @@ h1 {
   padding: .5rem;
   touch-action: none;
   outline: none;
+  /* The board is its own container too, so the glyph sizes below are shares of
+     the *board*, not of the viewport: a board squeezed by a short screen
+     shrinks its digits with it, and a digit can never be bigger than its cell.
+     (Container queries on an element cannot read the element itself, which is
+     why the wrap is the first container and the board the second.) */
+  container-type: inline-size;
 }
 
 #board:focus-visible {
@@ -149,6 +197,10 @@ h1 {
   position: relative;
 }
 
+/* Glyph sizes are shares of the board's width (cqw), not rem: a fixed rem
+   digit is what overflows a cell the moment the board is smaller than the
+   designer's screen. The wrap is a container first, so these still resolve
+   when the board itself is a container — an element cannot query itself. */
 .face {
   position: absolute;
   inset: 0;
@@ -158,14 +210,14 @@ h1 {
   font-family: var(--mono);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  font-size: 2rem;
+  font-size: 9cqw;
 }
 
 /* Long values shrink to fit their slot. */
-.face[data-len="3"] { font-size: 1.6rem; }
-.face[data-len="4"] { font-size: 1.25rem; }
-.face[data-len="5"] { font-size: 1rem; }
-.face[data-len="6"] { font-size: .8rem; }
+.face[data-len="3"] { font-size: 7.2cqw; }
+.face[data-len="4"] { font-size: 5.6cqw; }
+.face[data-len="5"] { font-size: 4.5cqw; }
+.face[data-len="6"] { font-size: 3.6cqw; }
 
 /* The merge pop and the spawn appear, honoured only while the reader has not
    asked for less motion. */
