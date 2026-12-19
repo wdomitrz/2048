@@ -211,10 +211,7 @@ impl Game {
         if !self.won && self.board.contains(&WIN_TILE) {
             self.won = true;
         }
-        Some(MoveReport {
-            gain,
-            merged_cells,
-        })
+        Some(MoveReport { gain, merged_cells })
     }
 
     /// Whether any move is possible: an empty cell, or two equal neighbours.
@@ -637,7 +634,10 @@ mod tests {
         assert!(!game.place(0, 2), "occupied cell refuses");
         assert!(!game.place(20, 2), "out of range refuses");
         assert!(!game.place(1, 3), "only 2 and 4 spawn");
-        assert!(!game.place(1, 8), "a merge result is never spawned directly");
+        assert!(
+            !game.place(1, 8),
+            "a merge result is never spawned directly"
+        );
         assert!(game.place(1, 4));
     }
 
@@ -757,7 +757,10 @@ mod tests {
         let mut game = Game::new();
         assert!(!game.undo());
         game.place(0, 2);
-        assert!(!game.undo(), "placing is not a move; there is no undo of it");
+        assert!(
+            !game.undo(),
+            "placing is not a move; there is no undo of it"
+        );
     }
 
     #[test]
@@ -787,7 +790,11 @@ mod tests {
         assert_eq!(game.best_display(50), 100);
         assert_eq!(game.best_persisted(50), 100);
         assert_eq!(game.best_display(150), 150);
-        assert_eq!(game.best_persisted(150), 150, "a worse game keeps the record");
+        assert_eq!(
+            game.best_persisted(150),
+            150,
+            "a worse game keeps the record"
+        );
         // Equal is fine either way.
         assert_eq!(game.best_persisted(100), 100);
     }

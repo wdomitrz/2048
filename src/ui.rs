@@ -123,9 +123,8 @@ impl App {
             swipe: None,
             last_gain: 0,
         };
-        app.board = Some(
-            element(&app.document, "board").ok_or_else(|| JsValue::from_str("no #board"))?,
-        );
+        app.board =
+            Some(element(&app.document, "board").ok_or_else(|| JsValue::from_str("no #board"))?);
         Ok(app)
     }
 
@@ -180,9 +179,7 @@ impl App {
     fn spawn_tile(&mut self) -> Option<usize> {
         let cell = random_cell(&self.game);
         let value = random_spawn();
-        self.game
-            .place(cell, value)
-            .then_some(cell)
+        self.game.place(cell, value).then_some(cell)
     }
 
     /// The end-of-move decisions, in the domain's words. A game that is over
@@ -209,9 +206,15 @@ impl App {
         let Some(board) = &self.board else { return };
         let faces = board.children();
         for &cell in cells {
-            let Ok(index) = u32::try_from(cell) else { continue };
-            let Some(node) = faces.item(index) else { continue };
-            let Some(face) = node.first_element_child() else { continue };
+            let Ok(index) = u32::try_from(cell) else {
+                continue;
+            };
+            let Some(node) = faces.item(index) else {
+                continue;
+            };
+            let Some(face) = node.first_element_child() else {
+                continue;
+            };
             let mut name = face.class_name();
             if !name.contains(class) {
                 name.push(' ');
@@ -229,11 +232,7 @@ impl App {
     /// to warrant incremental painting, and one parse beats sixteen rewrites.
     fn paint(&mut self) {
         // Score and best, with the best following this game up but never down.
-        set_text(
-            &self.document,
-            "score",
-            &self.game.score().to_string(),
-        );
+        set_text(&self.document, "score", &self.game.score().to_string());
         self.best = self.game.best_persisted(self.best);
         set_text(&self.document, "best", &self.best.to_string());
 
@@ -440,10 +439,8 @@ fn bind(document: &Document, app: &Shared) {
         });
     });
     if let Some(board) = element(&document_for_touch, "board") {
-        let _ = board.add_event_listener_with_callback(
-            "pointerdown",
-            pointer_down.as_ref().unchecked_ref(),
-        );
+        let _ = board
+            .add_event_listener_with_callback("pointerdown", pointer_down.as_ref().unchecked_ref());
     }
     pointer_down.forget();
 
@@ -459,7 +456,11 @@ fn bind(document: &Document, app: &Shared) {
             return;
         }
         let direction = if dx.abs() > dy.abs() {
-            if dx > 0.0 { Direction::Right } else { Direction::Left }
+            if dx > 0.0 {
+                Direction::Right
+            } else {
+                Direction::Left
+            }
         } else if dy > 0.0 {
             Direction::Down
         } else {
@@ -468,8 +469,8 @@ fn bind(document: &Document, app: &Shared) {
         state.borrow_mut().play(direction);
     });
     if let Some(board) = element(&document_for_up, "board") {
-        let _ =
-            board.add_event_listener_with_callback("pointerup", pointer_up.as_ref().unchecked_ref());
+        let _ = board
+            .add_event_listener_with_callback("pointerup", pointer_up.as_ref().unchecked_ref());
     }
     pointer_up.forget();
 }

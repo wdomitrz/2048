@@ -33,4 +33,6 @@ pub mod game2048;
 #[cfg(target_arch = "wasm32")]
 pub mod ui;
 
-pub use game2048::{Board, Direction, Game, MoveReport, BEST_KEY, CELLS, SIZE, STORAGE_KEY, WIN_TILE};
+pub use game2048::{
+    Board, Direction, Game, MoveReport, BEST_KEY, CELLS, SIZE, STORAGE_KEY, WIN_TILE,
+};

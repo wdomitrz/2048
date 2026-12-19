@@ -608,7 +608,6 @@ fn the_button_has_one_consistent_name() {
             );
         }
     }
-
 }
 
 /// The text inside the page's `<noscript>` element, or `""` if it has none.
@@ -1807,10 +1806,7 @@ permissions:
         env.get("CARGO_TERM_COLOR").map(String::as_str),
         Some("always"),
     );
-    assert_eq!(
-        env.get("RUST_BACKTRACE").map(String::as_str),
-        Some("1"),
-    );
+    assert_eq!(env.get("RUST_BACKTRACE").map(String::as_str), Some("1"),);
     // The block ended at `permissions:`; this key is indented the same way and
     // would be swallowed by a reader that kept going.
     assert!(
